@@ -1,0 +1,14 @@
+{
+  "badge": "Welcome to the Future of Digital Innovation",
+  "title": "Your Growth Partner, From Idea to Innovation.",
+  "subheading": "We help businesses fix broken workflows and turn new ideas into reality — through custom software, design, AI, and performance marketing.",
+
+  "ctaPrimary": "Let’s Build Together",
+  "ctaSecondary": "Explore Our Services",
+
+  "stats": [
+    { "value": "100+", "label": "Projects Delivered" },
+    { "value": "50+", "label": "Happy Clients" },
+    { "value": "5+", "label": "Years Experience" }
+  ]
+}

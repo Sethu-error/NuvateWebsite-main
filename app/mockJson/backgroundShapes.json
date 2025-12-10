@@ -1,0 +1,37 @@
+{
+  "shapes": [
+    {
+      "position": { "top": "25%", "left": "25%" },
+      "size": { "width": "24rem", "height": "24rem" },
+      "gradient": "bg-gradient-to-br from-primary-400/20 to-secondary-400/20",
+      "blur": "blur-3xl",
+      "animate": {
+        "x": [0, 100, 0],
+        "y": [0, -100, 0],
+        "duration": 20
+      }
+    },
+    {
+      "position": { "bottom": "25%", "right": "25%" },
+      "size": { "width": "30rem", "height": "30rem" },
+      "gradient": "bg-gradient-to-tr from-accent-400/20 to-primary-400/20",
+      "blur": "blur-3xl",
+      "animate": {
+        "x": [0, -150, 0],
+        "y": [0, 100, 0],
+        "duration": 25
+      }
+    },
+    {
+      "position": { "top": "50%", "right": "33%" },
+      "size": { "width": "22rem", "height": "22rem" },
+      "gradient": "bg-gradient-to-bl from-secondary-400/15 to-accent-400/15",
+      "blur": "blur-3xl",
+      "animate": {
+        "x": [0, 50, -50, 0],
+        "y": [0, -50, 50, 0],
+        "duration": 30
+      }
+    }
+  ]
+}

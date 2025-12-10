@@ -1,0 +1,12 @@
+{
+  "title": "Book a Consultation",
+  "description": "Schedule a free consultation with our experts to discuss your project needs and discover how we can help transform your ideas into reality.",
+  "note": "Add your Zoho Bookings embed link in the environment variables.",
+  "placeholder": "https://your-zoho-booking-link.com",
+  "buttonLabel": "Book Your Free Consultation",
+  "availability": "Available Monday - Friday, 9:00 AM - 5:00 PM EST",
+  "icons": {
+    "calendar": "Calendar",
+    "externalLink": "ExternalLink"
+  }
+}

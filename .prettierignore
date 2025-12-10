@@ -1,0 +1,9 @@
+node_modules
+.next
+out
+dist
+coverage
+build
+deploy
+public
+depcheck-result.json

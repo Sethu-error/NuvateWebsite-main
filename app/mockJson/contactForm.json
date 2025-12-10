@@ -1,0 +1,51 @@
+{
+  "title": "Contact Us",
+  "fields": [
+    {
+      "name": "name",
+      "label": "Name",
+      "placeholder": "John Doe",
+      "required": true,
+      "type": "text"
+    },
+    {
+      "name": "email",
+      "label": "Email",
+      "placeholder": "john@example.com",
+      "required": true,
+      "type": "email"
+    },
+    {
+      "name": "company",
+      "label": "Company",
+      "placeholder": "Acme Inc.",
+      "required": false,
+      "type": "text"
+    },
+    {
+      "name": "subject",
+      "label": "Subject",
+      "placeholder": "How can we help you?",
+      "required": true,
+      "type": "text"
+    },
+    {
+      "name": "message",
+      "label": "Message",
+      "placeholder": "Tell us about your project...",
+      "required": true,
+      "type": "textarea",
+      "rows": 5
+    }
+  ],
+  "honeypotField": "honeypot",
+  "submitButton": {
+    "label": "Send Message",
+    "loadingLabel": "Sending...",
+    "icon": "Send"
+  },
+  "statusIcons": {
+    "success": "CheckCircle",
+    "error": "XCircle"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "ignoreMatches": [
+    "@radix-ui/react-dialog",
+    "child_process",
+    "fs",
+    "@tailwindcss/forms",
+    "@tailwindcss/postcss",
+    "@tailwindcss/typography",
+    "@testing-library/react",
+    "@types/jest",
+    "@types/node",
+    "eslint-plugin-prettier",
+    "jest-environment-jsdom",
+    "lint-staged",
+    "@playwright/test",
+    "start-server-and-test"
+  ],
+  "ignoreDirs": [
+    ".next",
+    "public",
+    "node_modules",
+    "out",
+    "dist",
+    "coverage"
+  ],
+  "specials": [
+    "babel",
+    "webpack",
+    "eslint",
+    "bin"
+  ]
+}

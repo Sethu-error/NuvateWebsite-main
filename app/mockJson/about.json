@@ -1,0 +1,26 @@
+{
+  "subtitle": "About Nuvate",
+  "title": "Who",
+  "titleHighlight": "We Are",
+  "description": "At Nuvate, we’re more than a service provider — we’re your business growth partner.",
+
+  "cards": [
+    {
+      "icon": "Lightbulb",
+      "title": "Purpose & Passion",
+      "desc": "Our mission is simple: to help you solve real business problems through technology, creativity, and strategy"
+    },
+    {
+      "icon": "Flame",
+      "title": "Innovation-First Approach",
+      "desc": "We blend cutting-edge technology with creative excellence to solve complex business challenges and unlock new growth opportunities."
+    },
+    {
+      "icon": "Handshake",
+      "title": "Partnership Mentality",
+      "desc": "Your success is our success. We become an extension of your team, deeply invested in achieving your most ambitious goals."
+    }
+  ],
+
+  "footerText": "From Idea to Innovation, We Walk With You."
+}

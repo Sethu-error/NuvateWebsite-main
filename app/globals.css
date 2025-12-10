@@ -1,0 +1,144 @@
+@import 'tailwindcss';
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+    --primary: 221.2 83.2% 53.3%;
+    --font-inter: 'Inter', system-ui, sans-serif;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+    --primary: 217.2 91.2% 59.8%;
+  }
+
+  /* Removed global border rule that was causing unnecessary outlines */
+
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-feature-settings:
+      'rlig' 1,
+      'calt' 1;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background-color: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--primary) / 0.2);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: hsl(var(--primary) / 0.3);
+  }
+}
+
+@layer utilities {
+  /* Glassmorphism utilities */
+.glass {
+  background: #88878717;
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.377);
+  border-radius: 12px;
+}
+
+  .glass-dark {
+    background: rgba(0, 0, 0, 0.041);
+    backdrop-filter: blur(20px) saturate(100%);
+    -webkit-backdrop-filter: blur(6px) saturate(100%);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+  }
+
+  .glass-stronger {
+    background: rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(40px) saturate(150%);
+    -webkit-backdrop-filter: blur(12px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+  }
+
+  .glass-subtle {
+    background: rgba(70, 70, 70, 0.08);
+    backdrop-filter: blur(4px) saturate(100%);
+    -webkit-backdrop-filter: blur(4px) saturate(100%);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  /* Gradient backgrounds */
+  .gradient-primary {
+    background: linear-gradient(135deg, #2ad9f8 0%, #1162fd 50%, #2fb7fd 100%);
+  }
+
+  .gradient-mesh {
+    background-image: radial-gradient(at 40% 20%, hsla(215, 75%, 35%, 0.3) 0px, transparent 50%),
+                      radial-gradient(at 80% 0%, hsla(210, 65%, 45%, 0.3) 0px, transparent 50%),
+                      radial-gradient(at 0% 50%, hsla(200, 40%, 55%, 0.3) 0px, transparent 50%),
+                      radial-gradient(at 80% 80%, hsla(215, 75%, 35%, 0.2) 0px, transparent 50%),
+                      radial-gradient(at 0% 100%, hsla(210, 65%, 45%, 0.2) 0px, transparent 50%);
+  }
+
+  /* Text gradient */
+  .text-gradient {
+    background-clip: text;
+    color: transparent;
+    background-image: linear-gradient(135deg, #2ad9f8 0%, #1162fd 50%, #2fb7fd 100%);
+  }
+
+  /* Smooth scroll */
+  .smooth-scroll {
+    scroll-behavior: smooth;
+  }
+
+  /* Animation delays */
+  .animation-delay-100 {
+    animation-delay: 100ms;
+  }
+
+  .animation-delay-200 {
+    animation-delay: 200ms;
+  }
+
+  .animation-delay-300 {
+    animation-delay: 300ms;
+  }
+
+  .animation-delay-400 {
+    animation-delay: 400ms;
+  }
+
+  /* Focus styles */
+  .focus-ring {
+    outline: none;
+    box-shadow:
+      0 0 0 2px hsl(var(--primary)),
+      0 0 0 4px hsl(var(--background));
+  }
+
+  .focus-ring:focus {
+    outline: none;
+    box-shadow:
+      0 0 0 2px hsl(var(--primary)),
+      0 0 0 4px hsl(var(--background));
+  }
+
+  /* Hover scale */
+  .hover-scale {
+    transition: transform 0.2s ease-in-out;
+  }
+
+  .hover-scale:hover {
+    transform: scale(1.05);
+  }
+}

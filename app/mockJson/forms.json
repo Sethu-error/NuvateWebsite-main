@@ -1,0 +1,28 @@
+{
+  "contactForm": {
+    "title": "Contact Us",
+    "fields": [
+      { "name": "name", "label": "Name", "placeholder": "John Doe", "type": "text", "required": true },
+      { "name": "email", "label": "Email", "placeholder": "john@example.com", "type": "email", "required": true },
+      { "name": "company", "label": "Company", "placeholder": "Acme Inc.", "type": "text", "required": false },
+      { "name": "subject", "label": "Subject", "placeholder": "How can we help you?", "type": "text", "required": true },
+      { "name": "message", "label": "Message", "placeholder": "Tell us about your project...", "type": "textarea", "required": true, "rows": 5 }
+    ],
+    "honeypotField": "honeypot",
+    "submitButton": { "label": "Send Message", "loadingLabel": "Sending...", "icon": "Send" },
+    "statusIcons": { "success": "CheckCircle", "error": "XCircle" }
+  },
+  "bookingForm": {
+    "title": "Book a Consultation",
+    "fields": [
+      { "name": "fullName", "label": "Full Name", "placeholder": "Jane Doe", "type": "text", "required": true },
+      { "name": "email", "label": "Email", "placeholder": "jane@example.com", "type": "email", "required": true },
+      { "name": "date", "label": "Preferred Date", "placeholder": "Select a date", "type": "date", "required": true },
+      { "name": "time", "label": "Preferred Time", "placeholder": "Select a time", "type": "time", "required": true }
+    ],
+    "honeypotField": "hiddenField",
+    "submitButton": { "label": "Book Now", "loadingLabel": "Booking...", "icon": "Calendar" },
+    "statusIcons": { "success": "CheckCircle", "error": "XCircle" },
+    "note": "Available Monday - Friday, 9:00 AM - 5:00 PM EST"
+  }
+}

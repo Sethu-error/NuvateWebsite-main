@@ -1,0 +1,294 @@
+name: CI · Preprod → Promote → Prod (SFTP via SSH)
+
+# triggers on pushes and PRs to develop/main and feature branches
+on:
+  push:
+    branches:
+      - main
+      - develop
+      - "feat/**"
+  pull_request:
+    branches:
+      - main
+      - develop
+  workflow_dispatch: {}
+
+# allow the workflow to push to the repo (GITHUB_TOKEN write)
+permissions:
+  contents: write
+  id-token: write
+
+env:
+  NODE_VERSION: 20.x
+
+jobs:
+  ci:
+    name: CI — checks · build · export (runs for develop/main/feat/**)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "npm"
+
+      - name: Install pnpm (global)
+        run: |
+          npm install -g pnpm@9
+          pnpm -v
+
+      - name: Cache pnpm store
+        uses: actions/cache@v4
+        with:
+          path: ~/.pnpm-store
+          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-store-
+
+      - name: Install dependencies (smart lockfile handling)
+        run: |
+          if [ -f pnpm-lock.yaml ]; then
+            pnpm install --frozen-lockfile || pnpm install --no-frozen-lockfile
+          else
+            pnpm install
+          fi
+
+      - name: Prettier — check formatting (warn only)
+        run: pnpm run prettier:check || echo "::warning::Prettier found issues, continuing"
+
+      - name: ESLint
+        run: pnpm run lint
+
+      - name: TypeScript type check
+        run: pnpm run type-check
+
+      - name: Depcheck — detect unused or missing deps (non-fatal)
+        run: pnpm run depcheck || true
+
+      - name: Run unit tests (Jest if exist)
+        env:
+          CI: true
+        run: |
+          # run tests only if present
+          if ls **/*.{test,spec}.{js,ts,jsx,tsx} >/dev/null 2>&1; then
+            pnpm run test -- --ci --passWithNoTests --reporters=default || true
+          else
+            echo "No tests found — skipping"
+          fi
+
+      - name: Enforce package.json version bumped vs git tags (soft)
+        run: node ./scripts/check-version.js || true
+
+      - name: Build (Next) and Export (out/)
+        run: |
+          pnpm run build
+
+          # Next 16+ will emit out/ when next.config.output = 'export'.
+          if [ ! -d "./out" ]; then
+            echo "ERROR: ./out directory not found. Ensure next.config.ts contains output: 'export' and build is exportable (no server-only API routes)."
+            ls -la .
+            exit 1
+          fi
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nuvate-out
+          path: out
+
+  deploy-preprod:
+    name: Deploy → Preprod (preprod.nuvate.in)
+    runs-on: ubuntu-latest
+    needs: ci
+    # only deploy preprod when branch is develop
+    if: github.ref == 'refs/heads/develop'
+    steps:
+      - name: Download build artifact (from CI)
+        uses: actions/download-artifact@v4
+        with:
+          name: nuvate-out
+          path: ./build-artifact
+
+      - name: Prepare deploy folder
+        run: |
+          rm -rf deploy || true
+          mkdir -p deploy
+          cp -a build-artifact/. deploy/
+
+      - name: Setup deploy key and validate (preprod)
+        env:
+          SFTP_PRIVATE_KEY_B64: ${{ secrets.SFTP_PRIVATE_KEY_B64 }}
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_PORT: ${{ secrets.SFTP_PORT }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_REMOTE_DIR_PREPROD: ${{ secrets.SFTP_REMOTE_DIR_PREPROD }}
+        run: |
+          set -euo pipefail
+          KEYFILE=./deploy_key
+          if [ -z "${SFTP_PRIVATE_KEY_B64:-}" ]; then
+            echo "ERROR: SFTP_PRIVATE_KEY_B64 secret is missing"; exit 1
+          fi
+          echo "$SFTP_PRIVATE_KEY_B64" | base64 --decode > "$KEYFILE"
+          sudo apt-get update -y
+          sudo apt-get install -y dos2unix openssh-client rsync
+          dos2unix "$KEYFILE" || true
+          chmod 600 "$KEYFILE"
+          if ! ssh-keygen -y -f "$KEYFILE" > ./deploy_key.pub 2>/dev/null; then
+            echo "ERROR: invalid private key or passphrase-protected key. CI requires an unencrypted private key."
+            exit 1
+          fi
+          mkdir -p ~/.ssh
+          touch ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          ssh-keyscan -p "${SFTP_PORT}" -H "${SFTP_HOST}" >> ~/.ssh/known_hosts || true
+          ssh -i "$KEYFILE" -p "${SFTP_PORT}" -o StrictHostKeyChecking=no "${SFTP_USER}@${SFTP_HOST}" "mkdir -p '${SFTP_REMOTE_DIR_PREPROD}' && chmod 755 '${SFTP_REMOTE_DIR_PREPROD}'"
+
+      - name: Rsync to Preprod
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_PORT: ${{ secrets.SFTP_PORT }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_REMOTE_DIR_PREPROD: ${{ secrets.SFTP_REMOTE_DIR_PREPROD }}
+        run: |
+          KEYFILE=./deploy_key
+          rsync -avz --delete -e "ssh -i ${KEYFILE} -p ${SFTP_PORT} -o StrictHostKeyChecking=no -o UserKnownHostsFile=~/.ssh/known_hosts" ./deploy/ "${SFTP_USER}@${SFTP_HOST}:${SFTP_REMOTE_DIR_PREPROD}"
+          shred -u "$KEYFILE" || rm -f "$KEYFILE"
+          rm -f ./deploy_key.pub || true
+
+      - name: Verify Preprod Deployment (HTTP)
+        run: |
+          sleep 8
+          curl -I --silent --fail https://preprod.nuvate.in | head -n 1
+
+  promote-and-deploy-prod:
+    name: Promote develop → main (merge) and Deploy → Prod (nuvate.in)
+    # runs only after deploy-preprod completes successfully
+    runs-on: ubuntu-latest
+    needs: deploy-preprod
+    # do not gate on github.ref: we will merge develop into main here
+    steps:
+      - name: Checkout (full fetch) with push token
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Configure git user
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Ensure branches fetched (safe)
+        run: |
+          # fetch remote refs into remote-tracking refs (won't clobber checked-out branches)
+          git fetch --no-tags --prune origin +refs/heads/develop:refs/remotes/origin/develop
+          git fetch --no-tags --prune origin +refs/heads/main:refs/remotes/origin/main
+
+          echo "Branches and remotes for debugging:"
+          git --no-pager branch -avv || true
+          git --no-pager remote show origin || true
+
+      - name: Checkout main branch
+        run: git checkout main
+
+      - name: Merge develop into main (fast-forward or create merge commit)
+        run: |
+          # attempt fast-forward first, otherwise create an explicit merge commit
+          set -e
+          # ensure up-to-date
+          git fetch origin
+          git branch --show-current || true
+          git checkout main
+          git reset --hard origin/main || true
+
+          # try fast-forward
+          if git merge --ff-only origin/develop; then
+            echo "Fast-forwarded main to origin/develop"
+            MERGED=true
+          else
+            echo "Fast-forward failed — attempting non-fast merge"
+            # try a non-fast merge, fail on conflicts
+            if git merge --no-ff origin/develop -m "Promote: merge develop into main [skip ci]"; then
+              echo "Merge commit created"
+              MERGED=true
+            else
+              echo "Merge failed due to conflicts — aborting. Please resolve conflicts manually."
+              git merge --abort || true
+              exit 1
+            fi
+          fi
+
+      - name: Push merged main -> origin (skip CI)
+        run: |
+          # push with [skip ci] is already in merge commit message above for non-ff case.
+          # For fast-forward case create a no-edit commit message with skip marker on push
+          if git rev-parse --verify origin/main >/dev/null 2>&1 && git rev-list origin/main..main | grep .; then
+            # There are new commits to push
+            git push origin main
+            echo "Pushed merged main to origin"
+          else
+            echo "No changes to push to main"
+          fi
+
+      - name: Download build artifact (built from develop)
+        uses: actions/download-artifact@v4
+        with:
+          name: nuvate-out
+          path: ./build-artifact
+
+      - name: Prepare deploy folder (prod)
+        run: |
+          rm -rf deploy || true
+          mkdir -p deploy
+          cp -a build-artifact/. deploy/
+
+      - name: Setup deploy key and validate (prod)
+        env:
+          SFTP_PRIVATE_KEY_B64: ${{ secrets.SFTP_PRIVATE_KEY_B64 }}
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_PORT: ${{ secrets.SFTP_PORT }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_REMOTE_DIR_PROD: ${{ secrets.SFTP_REMOTE_DIR_PROD }}
+        run: |
+          set -euo pipefail
+          KEYFILE=./deploy_key
+          if [ -z "${SFTP_PRIVATE_KEY_B64:-}" ]; then
+            echo "ERROR: SFTP_PRIVATE_KEY_B64 secret is missing"; exit 1
+          fi
+          echo "$SFTP_PRIVATE_KEY_B64" | base64 --decode > "$KEYFILE"
+          sudo apt-get update -y
+          sudo apt-get install -y dos2unix openssh-client rsync
+          dos2unix "$KEYFILE" || true
+          chmod 600 "$KEYFILE"
+          if ! ssh-keygen -y -f "$KEYFILE" > ./deploy_key.pub 2>/dev/null; then
+            echo "ERROR: invalid private key or passphrase-protected key. CI requires an unencrypted private key."
+            exit 1
+          fi
+          mkdir -p ~/.ssh
+          touch ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          ssh-keyscan -p "${SFTP_PORT}" -H "${SFTP_HOST}" >> ~/.ssh/known_hosts || true
+          ssh -i "$KEYFILE" -p "${SFTP_PORT}" -o StrictHostKeyChecking=no "${SFTP_USER}@${SFTP_HOST}" "mkdir -p '${SFTP_REMOTE_DIR_PROD}' && chmod 755 '${SFTP_REMOTE_DIR_PROD}'"
+
+      - name: Rsync to Production
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_PORT: ${{ secrets.SFTP_PORT }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_REMOTE_DIR_PROD: ${{ secrets.SFTP_REMOTE_DIR_PROD }}
+        run: |
+          KEYFILE=./deploy_key
+          rsync -avz --delete -e "ssh -i ${KEYFILE} -p ${SFTP_PORT} -o StrictHostKeyChecking=no -o UserKnownHostsFile=~/.ssh/known_hosts" ./deploy/ "${SFTP_USER}@${SFTP_HOST}:${SFTP_REMOTE_DIR_PROD}"
+          shred -u "$KEYFILE" || rm -f "$KEYFILE"
+          rm -f ./deploy_key.pub || true
+
+      - name: Verify Production Deployment (HTTP)
+        run: |
+          sleep 8
+          curl -I --silent --fail https://nuvate.in | head -n 1

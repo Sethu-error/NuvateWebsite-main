@@ -1,0 +1,23 @@
+{
+  "whyChooseUs": {
+    "title": "Why Choose Us",
+    "points": [
+      {
+        "title": "End-to-End Expertise",
+        "desc": "From strategy and design to tech and marketing — all under one roof."
+      },
+      {
+        "title": "Agile & Adaptive",
+        "desc": "We move fast, listen deeply, and evolve with your business."
+      },
+      {
+        "title": "Result-Oriented",
+        "desc": "Every project is driven by one goal — your measurable growth."
+      },
+      {
+        "title": "Long-Term Partner",
+        "desc": "We stay by your side, supporting your growth even after delivery."
+      }
+    ]
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "settings": {
+    "collapsedWidth": "64px",
+    "expandedWidth": "256px",
+    "borderColorLight": "rgba(0,0,0,0.1)",
+    "borderColorDark": "rgba(255,255,255,0.1)",
+    "hoverBgLight": "#f3f4f6",
+    "hoverBgDark": "#1f2937",
+    "activeBg": "rgba(59,130,246,0.12)",
+    "activeText": "#3b82f6",
+    "animationSpeed": 0.2
+  },
+  "menu": [
+    {
+      "title": "Dashboard",
+      "icon": "BarChart3",
+      "href": "/admin/dashboard"
+    },
+    {
+      "title": "Content Management",
+      "icon": "FileText",
+      "href": "/admin/content",
+      "children": [
+        { "title": "Pages", "icon": "FileEdit", "href": "/admin/content/pages" },
+        { "title": "Blog Posts", "icon": "Edit", "href": "/admin/content/posts" },
+        { "title": "Media Library", "icon": "Image", "href": "/admin/content/media" },
+        { "title": "Categories", "icon": "Tag", "href": "/admin/content/categories" }
+      ]
+    },
+    {
+      "title": "User Management",
+      "icon": "Users",
+      "href": "/admin/users",
+      "children": [
+        { "title": "All Users", "icon": "Users", "href": "/admin/users" },
+        { "title": "Roles & Permissions", "icon": "Shield", "href": "/admin/users/roles" },
+        { "title": "User Activity", "icon": "Activity", "href": "/admin/users/activity" }
+      ]
+    },
+    {
+      "title": "Profile",
+      "icon": "User",
+      "href": "/admin/profile"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "title": "Let’s Build Something Great",
+  "description": "Got a project in mind or a problem to solve? Let’s turn your ideas into impact. Reach out today and start your growth journey with Nuvate.",
+  "buttonPrimary": {
+    "label": "Schedule a Call →",
+    "href": "/contact"
+  },
+  "buttonSecondary": {
+    "label": "Email Us",
+    "href": "mailto:info@nuvate.com"
+  }
+}
